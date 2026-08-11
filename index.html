@@ -232,248 +232,240 @@ async function fetchAddressApi(endpointPath) {
   </main>
 
   <!-- JavaScript App Logic -->
-  <script>
-    // ১. সকল জেলা ও বিভাগের ম্যাপিং ডাটা
-    const DIVISIONS = [
-      { id: "30", name: "ঢাকা" },
-      { id: "10", name: "চট্টগ্রাম" },
-      { id: "55", name: "রাজশাহী" },
-      { id: "50", name: "রংপুর" },
-      { id: "40", name: "খুলনা" },
-      { id: "20", name: "বরিশাল" },
-      { id: "60", name: "সিলেট" },
-      { id: "45", name: "ময়মনসিংহ" }
-    ];
 
-    // ৬৪ জেলার ডাটা ম্যাপিং
-    const DISTRICT_MAP = [
-      { id: "29", name: "ফরিদপুর", div_id: "30", file: "district_29.json" },
-      { id: "26", name: "গাজীপুর", div_id: "30", file: "district_26.json" },
-      { id: "33", name: "গোপালগঞ্জ", div_id: "30", file: "district_33.json" },
-      { id: "35", name: "জামালপুর", div_id: "45", file: "district_35.json" },
-      { id: "48", name: "কিশোরগঞ্জ", div_id: "30", file: "district_48.json" },
-      { id: "54", name: "মাদারীপুর", div_id: "30", file: "district_54.json" },
-      { id: "56", name: "মানিকগঞ্জ", div_id: "30", file: "district_56.json" },
-      { id: "61", name: "মুন্সিগঞ্জ", div_id: "30", file: "district_61.json" },
-      { id: "67", name: "নারায়ণগঞ্জ", div_id: "30", file: "district_67.json" },
-      { id: "68", name: "নরসিংদী", div_id: "30", file: "district_68.json" },
-      { id: "82", name: "রাজবাড়ী", div_id: "30", file: "district_82.json" },
-      { id: "86", name: "শরীয়তপুর", div_id: "30", file: "district_86.json" },
-      { id: "93", name: "টাঙ্গাইল", div_id: "30", file: "district_93.json font" },
-      { id: "55", name: "মাগুরা", div_id: "40", file: "district_55.json" }
-      // প্রয়োজন অনুযায়ী অন্যান্য জেলার আইটেম এখানে যুক্ত করা যাবে
-    ];
+        <script>
+  let DIVISIONS = [];
+  let DISTRICT_MAP = [];
+  let currentDistrictData = null;
 
-    let currentDistrictData = null;
+  // DOM Elements
+  const divSelect = document.getElementById("divisionSelect");
+  const distSelect = document.getElementById("districtSelect");
+  const upaSelect = document.getElementById("upazilaSelect");
+  const unionSelect = document.getElementById("unionSelect");
+  const jsonViewer = document.getElementById("jsonViewer");
+  const summaryDetails = document.getElementById("summaryDetails");
 
-    // DOM Elements
-    const divSelect = document.getElementById("divisionSelect");
-    const distSelect = document.getElementById("districtSelect");
-    const upaSelect = document.getElementById("upazilaSelect");
-    const unionSelect = document.getElementById("unionSelect");
-    const jsonViewer = document.getElementById("jsonViewer");
-    const summaryDetails = document.getElementById("summaryDetails");
+  // পেজ লোড হলে কনফিগারেশন JSON ফাইলসমূহ ফেচ করবে
+  document.addEventListener("DOMContentLoaded", async () => {
+    await loadInitialMetadata();
 
-    // ইনিশিয়ালাইজেশন
-    document.addEventListener("DOMContentLoaded", () => {
+    divSelect.addEventListener("change", handleDivisionChange);
+    distSelect.addEventListener("change", handleDistrictChange);
+    upaSelect.addEventListener("change", handleUpazilaChange);
+    unionSelect.addEventListener("change", handleUnionChange);
+  });
+
+  // বিভাগ ও জেলা মেটাডাটা লোড
+  async function loadInitialMetadata() {
+    try {
+      summaryDetails.innerHTML = `<i class="fa-solid fa-spinner fa-spin text-blue-400"></i> কনফিগারেশন লোড হচ্ছে...`;
+
+      const [divRes, distRes] = await Promise.all([
+        fetch("./divisions.json"),
+        fetch("./districts.json")
+      ]);
+
+      if (!divRes.ok || !distRes.ok) throw new Error("divisions.json অথবা districts.json লোড করা যায়নি!");
+
+      DIVISIONS = await divRes.json();
+      DISTRICT_MAP = await distRes.json();
+
       populateDivisions();
-      
-      divSelect.addEventListener("change", handleDivisionChange);
-      distSelect.addEventListener("change", handleDistrictChange);
-      upaSelect.addEventListener("change", handleUpazilaChange);
-      unionSelect.addEventListener("change", handleUnionChange);
+      summaryDetails.innerHTML = "বামপাশের মেনু থেকে একটি বিভাগ বা জেলা সিলেক্ট করুন।";
+    } catch (err) {
+      summaryDetails.innerHTML = `<span class="text-rose-400">❌ কনফিগারেশন এরর: ${err.message}</span>`;
+    }
+  }
+
+  // বিভাগ ড্রপডাউন পপুলেট
+  function populateDivisions() {
+    DIVISIONS.forEach(d => {
+      const opt = document.createElement("option");
+      opt.value = d.id;
+      opt.textContent = `${d.name} বিভাগ`;
+      divSelect.appendChild(opt);
+    });
+  }
+
+  // বিভাগ পরিবর্তন
+  function handleDivisionChange(e) {
+    const divId = e.target.value;
+    resetDropdown(distSelect, "-- জেলা নির্বাচন করুন --");
+    resetDropdown(upaSelect, "-- আগে জেলা সিলেক্ট করুন --");
+    resetDropdown(unionSelect, "-- আগে উপজেলা সিলেক্ট করুন --");
+
+    if (!divId) {
+      updateStats("--", "--", "--", "--");
+      jsonViewer.textContent = "// ফিল্টার সিলেক্ট করা হলে সম্পূর্ণ JSON ডাটা দেখা যাবে";
+      summaryDetails.innerHTML = "বামপাশের মেনু থেকে একটি বিভাগ বা জেলা সিলেক্ট করুন।";
+      return;
+    }
+
+    const filteredDistricts = DISTRICT_MAP.filter(d => d.div_id === divId);
+
+    filteredDistricts.forEach(d => {
+      const opt = document.createElement("option");
+      opt.value = d.id;
+      opt.dataset.file = d.file;
+      opt.textContent = `${d.name} জেলা`;
+      distSelect.appendChild(opt);
     });
 
-    // বিভাগ পপুলেট
-    function populateDivisions() {
-      DIVISIONS.forEach(d => {
-        const opt = document.createElement("option");
-        opt.value = d.id;
-        opt.textContent = `${d.name} বিভাগ`;
-        divSelect.appendChild(opt);
-      });
-    }
+    distSelect.disabled = false;
+    updateStats(filteredDistricts.length, "--", "--", "--");
+    const selectedDivName = divSelect.options[divSelect.selectedIndex].text;
+    summaryDetails.innerHTML = `<strong>${selectedDivName}:</strong> এই বিভাগের অধীনে মোট <strong>${filteredDistricts.length}</strong> টি জেলা পাওয়া গিয়েছে।`;
+    jsonViewer.textContent = JSON.stringify({ division_id: divId, districts: filteredDistricts }, null, 2);
+  }
 
-    // বিভাগ চেঞ্জ
-    function handleDivisionChange(e) {
-      const divId = e.target.value;
-      resetDropdown(distSelect, "-- জেলা নির্বাচন করুন --");
-      resetDropdown(upaSelect, "-- আগে জেলা সিলেক্ট করুন --");
-      resetDropdown(unionSelect, "-- আগে উপজেলা সিলেক্ট করুন --");
+  // জেলা পরিবর্তন ও ফাইল লোড
+  async function handleDistrictChange(e) {
+    const distId = e.target.value;
+    resetDropdown(upaSelect, "-- উপজেলা নির্বাচন করুন --");
+    resetDropdown(unionSelect, "-- আগে উপজেলা সিলেক্ট করুন --");
 
-      if (!divId) {
-        updateStats("--", "--", "--", "--");
-        jsonViewer.textContent = "// ফিল্টার সিলেক্ট করা হলে সম্পূর্ণ JSON ডাটা দেখা যাবে";
-        summaryDetails.innerHTML = "বামপাশের মেনু থেকে একটি বিভাগ বা জেলা সিলেক্ট করুন।";
-        return;
+    if (!distId) return;
+
+    const selectedOpt = distSelect.options[distSelect.selectedIndex];
+    const fileName = selectedOpt.dataset.file || `district_${distId}.json`;
+
+    try {
+      summaryDetails.innerHTML = `<i class="fa-solid fa-spinner fa-spin text-blue-400"></i> জেলা ডাটা লোড হচ্ছে...`;
+
+      // ১. প্রথমে cleaned_districts_json ফোল্ডারে চেক করবে
+      let response = await fetch(`./cleaned_districts_json/${fileName}`);
+      
+      // ২. না পাওয়া গেলে রুট ফোল্ডারে চেক করবে
+      if (!response.ok) {
+        response = await fetch(`./${fileName}`);
       }
 
-      const filteredDistricts = DISTRICT_MAP.filter(d => d.div_id === divId);
-      
-      filteredDistricts.forEach(d => {
-        const opt = document.createElement("option");
-        opt.value = d.id;
-        opt.dataset.file = d.file;
-        opt.textContent = `${d.name} জেলা`;
-        distSelect.appendChild(opt);
-      });
+      if (!response.ok) throw new Error("JSON ফাইল পাওয়া যায়নি!");
 
-      distSelect.disabled = false;
-      
-      updateStats(filteredDistricts.length, "--", "--", "--");
-      const selectedDivName = divSelect.options[divSelect.selectedIndex].text;
-      summaryDetails.innerHTML = `<strong>${selectedDivName}:</strong> এই বিভাগের অধীনে মোট <strong>${filteredDistricts.length}</strong> টি জেলা ডাটাবেজে রেজিস্টার্ড রয়েছে।`;
-      jsonViewer.textContent = JSON.stringify({ division_id: divId, districts: filteredDistricts }, null, 2);
-    }
+      currentDistrictData = await response.json();
 
-    // জেলা চেঞ্জ (JSON ফাইল লোড)
-    async function handleDistrictChange(e) {
-      const distId = e.target.value;
-      resetDropdown(upaSelect, "-- উপজেলা নির্বাচন করুন --");
-      resetDropdown(unionSelect, "-- আগে উপজেলা সিলেক্ট করুন --");
-
-      if (!distId) return;
-
-      const selectedOpt = distSelect.options[distSelect.selectedIndex];
-      const fileName = selectedOpt.dataset.file || `district_${distId}.json`;
-
-      try {
-        summaryDetails.innerHTML = `<i class="fa-solid fa-spinner fa-spin text-blue-400"></i> ডাটা লোড হচ্ছে...`;
-        
-        // cleaned_districts_json ফোল্ডার থেকে ফাইল ফেচ করা
-        const response = await fetch(`./cleaned_districts_json/${fileName}`);
-        if (!response.ok) throw new Error("JSON ফাইল পাওয়া যায়নি!");
-        
-        currentDistrictData = await response.json();
-
-        // ড্রপডাউন ও কাউন্টার আপডেট
-        const upazilas = currentDistrictData.upazilas || {};
-        let totalVillages = 0;
-        let postOfficeCount = Object.keys(currentDistrictData.post_offices || {}).length;
-
-        for (const [key, upa] of Object.entries(upazilas)) {
-          const opt = document.createElement("option");
-          opt.value = key;
-          opt.textContent = `${upa.name} উপজেলা`;
-          upaSelect.appendChild(opt);
-
-          Object.values(upa.unions || {}).forEach(un => {
-            totalVillages += Object.keys(un.villages || {}).length;
-          });
-        }
-
-        upaSelect.disabled = false;
-
-        updateStats(1, Object.keys(upazilas).length, postOfficeCount, totalVillages);
-        
-        summaryDetails.innerHTML = `
-          <strong>${currentDistrictData.district_name} জেলা (${currentDistrictData.division_name} বিভাগ):</strong><br>
-          • মোট উপজেলা: ${Object.keys(upazilas).length} টি<br>
-          • মোট পোস্ট অফিস: ${postOfficeCount} টি<br>
-          • মোট নথিভুক্ত গ্রাম/এলাকা: ${totalVillages} টি
-        `;
-
-        jsonViewer.textContent = JSON.stringify(currentDistrictData, null, 2);
-
-      } catch (err) {
-        summaryDetails.innerHTML = `<span class="text-rose-400">❌ ডাটা লোড করতে ব্যর্থ: ${err.message}. নিশ্চিত করুন <code>cleaned_districts_json/${fileName}</code> ফাইলটি সঠিকভাবে আছে।</span>`;
-        jsonViewer.textContent = `// Error loading: ${fileName}`;
-      }
-    }
-
-    // উপজেলা চেঞ্জ
-    function handleUpazilaChange(e) {
-      const upaId = e.target.value;
-      resetDropdown(unionSelect, "-- ইউনিয়ন নির্বাচন করুন --");
-
-      if (!upaId || !currentDistrictData) return;
-
-      const upazila = currentDistrictData.upazilas[upaId];
-      if (!upazila) return;
-
-      const unions = upazila.unions || {};
+      const upazilas = currentDistrictData.upazilas || {};
       let totalVillages = 0;
+      let postOfficeCount = Object.keys(currentDistrictData.post_offices || {}).length;
 
-      for (const [key, un] of Object.entries(unions)) {
+      for (const [key, upa] of Object.entries(upazilas)) {
         const opt = document.createElement("option");
         opt.value = key;
-        opt.textContent = `${un.name} ইউনিয়ন`;
-        unionSelect.appendChild(opt);
+        opt.textContent = `${upa.name} উপজেলা`;
+        upaSelect.appendChild(opt);
 
-        totalVillages += Object.keys(un.villages || {}).length;
+        Object.values(upa.unions || {}).forEach(un => {
+          totalVillages += Object.keys(un.villages || {}).length;
+        });
       }
 
-      unionSelect.disabled = false;
-
-      updateStats(1, 1, "--", totalVillages);
-
-      summaryDetails.innerHTML = `
-        <strong>${upazila.name} উপজেলা (${currentDistrictData.district_name} জেলা):</strong><br>
-        • মোট ইউনিয়ন: ${Object.keys(unions).length} টি<br>
-        • মোট গ্রাম/ভোটার এলাকা: ${totalVillages} টি
-      `;
-
-      jsonViewer.textContent = JSON.stringify(upazila, null, 2);
-    }
-
-    // ইউনিয়ন চেঞ্জ
-    function handleUnionChange(e) {
-      const unionId = e.target.value;
-      const upaId = upaSelect.value;
-
-      if (!unionId || !upaId || !currentDistrictData) return;
-
-      const upazila = currentDistrictData.upazilas[upaId];
-      const union = upazila?.unions?.[unionId];
-
-      if (!union) return;
-
-      const villageCount = Object.keys(union.villages || {}).length;
-
-      updateStats(1, 1, "--", villageCount);
+      upaSelect.disabled = false;
+      updateStats(1, Object.keys(upazilas).length, postOfficeCount, totalVillages);
 
       summaryDetails.innerHTML = `
-        <strong>${union.name} ইউনিয়ন (${upazila.name} উপজেলা):</strong><br>
-        • অন্তর্ভুক্ত মোট গ্রাম/এলাকা: ${villageCount} টি
+        <strong>${currentDistrictData.district_name || selectedOpt.text}:</strong><br>
+        • মোট উপজেলা: ${Object.keys(upazilas).length} টি<br>
+        • মোট পোস্ট অফিস: ${postOfficeCount} টি<br>
+        • মোট নথিভুক্ত গ্রাম/এলাকা: ${totalVillages} টি
       `;
 
-      jsonViewer.textContent = JSON.stringify(union, null, 2);
+      jsonViewer.textContent = JSON.stringify(currentDistrictData, null, 2);
+
+    } catch (err) {
+      summaryDetails.innerHTML = `<span class="text-rose-400">❌ ডাটা লোড করতে ব্যর্থ: ${err.message}</span>`;
+      jsonViewer.textContent = `// Error loading file: ${fileName}`;
+    }
+  }
+
+  // উপজেলা পরিবর্তন
+  function handleUpazilaChange(e) {
+    const upaId = e.target.value;
+    resetDropdown(unionSelect, "-- ইউনিয়ন নির্বাচন করুন --");
+
+    if (!upaId || !currentDistrictData) return;
+
+    const upazila = currentDistrictData.upazilas[upaId];
+    if (!upazila) return;
+
+    const unions = upazila.unions || {};
+    let totalVillages = 0;
+
+    for (const [key, un] of Object.entries(unions)) {
+      const opt = document.createElement("option");
+      opt.value = key;
+      opt.textContent = `${un.name} ইউনিয়ন`;
+      unionSelect.appendChild(opt);
+
+      totalVillages += Object.keys(un.villages || {}).length;
     }
 
-    // রিসেট হেলপার
-    function resetDropdown(selectElement, defaultText) {
-      selectElement.innerHTML = `<option value="">${defaultText}</option>`;
-      selectElement.disabled = true;
-    }
+    unionSelect.disabled = false;
+    updateStats(1, 1, "--", totalVillages);
 
-    function resetAllFilters() {
-      divSelect.value = "";
-      handleDivisionChange({ target: { value: "" } });
-    }
+    summaryDetails.innerHTML = `
+      <strong>${upazila.name} উপজেলা:</strong><br>
+      • মোট ইউনিয়ন: ${Object.keys(unions).length} টি<br>
+      • মোট গ্রাম/ভোটার এলাকা: ${totalVillages} টি
+    `;
 
-    // কাউন্টার আপডেট
-    function updateStats(dist, upa, post, vil) {
-      document.getElementById("statDistricts").textContent = dist;
-      document.getElementById("statUpazilas").textContent = upa;
-      document.getElementById("statPostOffices").textContent = post;
-      document.getElementById("statVillages").textContent = vil;
-    }
+    jsonViewer.textContent = JSON.stringify(upazila, null, 2);
+  }
 
-    // JSON কপি
-    function copyJsonData() {
-      const code = jsonViewer.textContent;
-      navigator.clipboard.writeText(code).then(() => {
-        alert("JSON ডাটা ক্লিপবোর্ডে কপি করা হয়েছে!");
-      });
-    }
+  // ইউনিয়ন পরিবর্তন
+  function handleUnionChange(e) {
+    const unionId = e.target.value;
+    const upaId = upaSelect.value;
 
-    // API কোড ব্লক কপি
-    function copyApiCode() {
-      const code = document.getElementById("apiCodeBlock").textContent;
-      navigator.clipboard.writeText(code).then(() => {
-        alert("API Integration কোড ক্লিপবোর্ডে কপি করা হয়েছে!");
-      });
-    }
-  </script>
+    if (!unionId || !upaId || !currentDistrictData) return;
+
+    const upazila = currentDistrictData.upazilas[upaId];
+    const union = upazila?.unions?.[unionId];
+
+    if (!union) return;
+
+    const villageCount = Object.keys(union.villages || {}).length;
+
+    updateStats(1, 1, "--", villageCount);
+
+    summaryDetails.innerHTML = `
+      <strong>${union.name} ইউনিয়ন (${upazila.name} উপজেলা):</strong><br>
+      • অন্তর্ভুক্ত মোট গ্রাম/এলাকা: ${villageCount} টি
+    `;
+
+    jsonViewer.textContent = JSON.stringify(union, null, 2);
+  }
+
+  // ফিল্টার রিসেট
+  function resetDropdown(selectElement, defaultText) {
+    selectElement.innerHTML = `<option value="">${defaultText}</option>`;
+    selectElement.disabled = true;
+  }
+
+  function resetAllFilters() {
+    divSelect.value = "";
+    handleDivisionChange({ target: { value: "" } });
+  }
+
+  function updateStats(dist, upa, post, vil) {
+    document.getElementById("statDistricts").textContent = dist;
+    document.getElementById("statUpazilas").textContent = upa;
+    document.getElementById("statPostOffices").textContent = post;
+    document.getElementById("statVillages").textContent = vil;
+  }
+
+  function copyJsonData() {
+    navigator.clipboard.writeText(jsonViewer.textContent).then(() => {
+      alert("JSON ডাটা কপি করা হয়েছে!");
+    });
+  }
+
+  function copyApiCode() {
+    const code = document.getElementById("apiCodeBlock").textContent;
+    navigator.clipboard.writeText(code).then(() => {
+      alert("API Code কপি করা হয়েছে!");
+    });
+  }
+</script>
 </body>
 </html>
