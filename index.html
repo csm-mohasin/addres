@@ -1,0 +1,479 @@
+<!DOCTYPE html>
+<html lang="bn" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Bangladesh Address Database & Secure API Explorer</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- FontAwesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    /* Custom Scrollbar for JSON Viewer */
+    pre::-webkit-scrollbar { height: 8px; width: 8px; }
+    pre::-webkit-scrollbar-track { background: #0f172a; }
+    pre::-webkit-scrollbar-thumb { background: #334155; border-radius: 4px; }
+  </style>
+</head>
+<body class="bg-slate-900 text-slate-100 font-sans min-h-screen antialiased selection:bg-blue-500 selection:text-white">
+
+  <!-- Header Section -->
+  <header class="border-b border-slate-800 bg-slate-950/80 backdrop-blur sticky top-0 z-50">
+    <div class="max-w-7xl mx-auto px-4 py-4 flex justify-between items-center">
+      <div class="flex items-center gap-3">
+        <span class="text-3xl">🇧🇩</span>
+        <div>
+          <h1 class="font-bold text-xl text-white tracking-wide">BD Address Explorer</h1>
+          <p class="text-xs text-slate-400">প্রশাসনিক এড্রেস ডাটাবেজ ও ক্লাউডফ্লেয়ার API ডকুমেন্টেশন</p>
+        </div>
+      </div>
+      <div class="flex items-center gap-3">
+        <a href="#docs" class="text-xs sm:text-sm bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg transition font-medium flex items-center gap-2">
+          <i class="fa-solid fa-code"></i> API Docs
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Container -->
+  <main class="max-w-7xl mx-auto px-4 py-8 space-y-10">
+
+    <!-- Section 1: Interactive Address Explorer -->
+    <section class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+      
+      <!-- Controls Panel (Left Side) -->
+      <div class="bg-slate-800/60 border border-slate-700/60 rounded-2xl p-6 space-y-5 h-fit shadow-xl">
+        <div class="border-b border-slate-700/60 pb-3">
+          <h2 class="text-lg font-semibold text-white flex items-center gap-2">
+            <i class="fa-solid fa-sliders text-blue-400"></i> এলাকা নির্বাচন করুন
+          </h2>
+          <p class="text-xs text-slate-400 mt-1">ধাপে ধাপে আপনার কাঙ্ক্ষিত এলাকা ফিল্টার করুন</p>
+        </div>
+
+        <!-- Division -->
+        <div>
+          <label class="block text-xs font-medium text-slate-400 mb-1.5">বিভাগ (Division)</label>
+          <select id="divisionSelect" class="w-full bg-slate-900 border border-slate-700 rounded-xl p-3 text-sm focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none transition text-slate-200">
+            <option value="">-- বিভাগ নির্বাচন করুন --</option>
+          </select>
+        </div>
+
+        <!-- District -->
+        <div>
+          <label class="block text-xs font-medium text-slate-400 mb-1.5">জেলা (District)</label>
+          <select id="districtSelect" disabled class="w-full bg-slate-900 border border-slate-700 rounded-xl p-3 text-sm focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none transition text-slate-200 disabled:opacity-40 disabled:cursor-not-allowed">
+            <option value="">-- আগে বিভাগ সিলেক্ট করুন --</option>
+          </select>
+        </div>
+
+        <!-- Upazila -->
+        <div>
+          <label class="block text-xs font-medium text-slate-400 mb-1.5">উপজেলা (Upazila)</label>
+          <select id="upazilaSelect" disabled class="w-full bg-slate-900 border border-slate-700 rounded-xl p-3 text-sm focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none transition text-slate-200 disabled:opacity-40 disabled:cursor-not-allowed">
+            <option value="">-- আগে জেলা সিলেক্ট করুন --</option>
+          </select>
+        </div>
+
+        <!-- Union -->
+        <div>
+          <label class="block text-xs font-medium text-slate-400 mb-1.5">ইউনিয়ন (Union)</label>
+          <select id="unionSelect" disabled class="w-full bg-slate-900 border border-slate-700 rounded-xl p-3 text-sm focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none transition text-slate-200 disabled:opacity-40 disabled:cursor-not-allowed">
+            <option value="">-- আগে উপজেলা সিলেক্ট করুন --</option>
+          </select>
+        </div>
+
+        <button onclick="resetAllFilters()" class="w-full py-2.5 text-xs text-slate-400 hover:text-white bg-slate-900/50 hover:bg-slate-700/50 border border-slate-700 rounded-xl transition flex items-center justify-center gap-2">
+          <i class="fa-solid fa-rotate-left"></i> ফিল্টার রিসেট করুন
+        </button>
+      </div>
+
+      <!-- Information & Data Output Panel (Right Side) -->
+      <div class="lg:col-span-2 space-y-6">
+        
+        <!-- Live Stat Counter Cards -->
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-4">
+          <div class="bg-slate-800/40 border border-slate-700/50 p-4 rounded-xl shadow-lg">
+            <p class="text-xs text-slate-400 font-medium">জেলা</p>
+            <p id="statDistricts" class="text-2xl font-bold text-blue-400 mt-1">--</p>
+          </div>
+          <div class="bg-slate-800/40 border border-slate-700/50 p-4 rounded-xl shadow-lg">
+            <p class="text-xs text-slate-400 font-medium">উপজেলা</p>
+            <p id="statUpazilas" class="text-2xl font-bold text-emerald-400 mt-1">--</p>
+          </div>
+          <div class="bg-slate-800/40 border border-slate-700/50 p-4 rounded-xl shadow-lg">
+            <p class="text-xs text-slate-400 font-medium">পোস্ট অফিস</p>
+            <p id="statPostOffices" class="text-2xl font-bold text-amber-400 mt-1">--</p>
+          </div>
+          <div class="bg-slate-800/40 border border-slate-700/50 p-4 rounded-xl shadow-lg">
+            <p class="text-xs text-slate-400 font-medium">গ্রাম/এলাকা</p>
+            <p id="statVillages" class="text-2xl font-bold text-purple-400 mt-1">--</p>
+          </div>
+        </div>
+
+        <!-- Summary Description Card -->
+        <div class="bg-slate-800/60 border border-slate-700/60 rounded-2xl p-6 shadow-xl space-y-2">
+          <h3 class="font-semibold text-base text-white flex items-center gap-2">
+            <i class="fa-solid fa-circle-info text-blue-400"></i> নির্বাচিত এলাকার সারসংক্ষেপ
+          </h3>
+          <div id="summaryDetails" class="text-sm text-slate-300 leading-relaxed">
+            বামপাশের মেনু থেকে একটি বিভাগ বা জেলা সিলেক্ট করুন। নির্বাচিত এলাকার সকল পরিসংখ্যান এবং ডায়নামিক তথ্য এখানে প্রদর্শিত হবে।
+          </div>
+        </div>
+
+        <!-- Raw JSON Viewer Panel -->
+        <div class="bg-slate-950 border border-slate-800 rounded-2xl p-4 shadow-xl relative">
+          <div class="flex justify-between items-center mb-3 px-2 border-b border-slate-800 pb-2">
+            <span class="text-xs text-slate-400 font-mono flex items-center gap-2">
+              <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span> Raw JSON Data Output
+            </span>
+            <button onclick="copyJsonData()" class="text-xs bg-slate-800 hover:bg-slate-700 text-blue-400 hover:text-blue-300 px-3 py-1.5 rounded-lg border border-slate-700 transition flex items-center gap-1.5 font-medium">
+              <i class="fa-regular fa-copy"></i> Copy JSON
+            </button>
+          </div>
+          <pre id="jsonViewer" class="text-xs text-emerald-400 overflow-x-auto p-3 max-h-80 rounded-lg bg-slate-900/80 font-mono leading-relaxed">// ফিল্টার সিলেক্ট করা হলে সম্পূর্ণ JSON ডাটা স্ট্রাকচার দেখা যাবে</pre>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- Section 2: API Documentation & Integration Guide -->
+    <section id="docs" class="bg-slate-800/40 border border-slate-700/50 rounded-2xl p-6 sm:p-8 space-y-6 shadow-2xl">
+      <div class="border-b border-slate-700/60 pb-4">
+        <h2 class="text-xl font-bold text-white flex items-center gap-2.5">
+          <i class="fa-solid fa-shield-halved text-blue-400"></i> Secure API Integration Guide (HMAC SHA-256)
+        </h2>
+        <p class="text-xs text-slate-400 mt-1">
+          ক্লাউডফ্লেয়ার ওয়ার্কার্সে সংরক্ষিত প্রাইভেট ডাটাবেজে সিকিউর রিকোয়েস্ট পাঠানোর নিয়মাবলী।
+        </p>
+      </div>
+
+      <!-- Endpoint Schema -->
+      <div class="space-y-3">
+        <h3 class="text-sm font-semibold text-slate-200">১. এপিআই ইউআরএল ফরম্যাট (API URL Endpoints):</h3>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+          <div class="bg-slate-950 p-3 rounded-xl border border-slate-800 text-xs">
+            <span class="text-amber-400 font-bold block mb-1">জেলা লেভেল</span>
+            <code class="text-slate-300">GET /api/:district_id</code>
+          </div>
+          <div class="bg-slate-950 p-3 rounded-xl border border-slate-800 text-xs">
+            <span class="text-emerald-400 font-bold block mb-1">উপজেলা লেভেল</span>
+            <code class="text-slate-300">GET /api/:district_id/:upazila_id</code>
+          </div>
+          <div class="bg-slate-950 p-3 rounded-xl border border-slate-800 text-xs">
+            <span class="text-purple-400 font-bold block mb-1">ইউনিয়ন লেভেল</span>
+            <code class="text-slate-300">GET /api/:district_id/:upazila_id/:union_id</code>
+          </div>
+        </div>
+      </div>
+
+      <!-- Authentication Header Details -->
+      <div class="space-y-3">
+        <h3 class="text-sm font-semibold text-slate-200">২. প্রয়োজনীয় সিকিউরিটি হেডারস (Required Headers):</h3>
+        <div class="bg-slate-950 p-4 rounded-xl border border-slate-800 text-xs text-slate-300 space-y-2 font-mono">
+          <p><span class="text-blue-400">x-timestamp:</span> <span class="text-slate-400">বর্তমান Unix Timestamp (Seconds) [মেয়াদ: সর্বোচ্চ ৩০ সেকেন্ড]</span></p>
+          <p><span class="text-blue-400">x-signature:</span> <span class="text-slate-400">HMAC-SHA256(SecretKey, "{timestamp}:{endpoint_path}")</span></p>
+        </div>
+      </div>
+
+      <!-- Sample Client Code -->
+      <div class="space-y-3">
+        <div class="flex justify-between items-center">
+          <h3 class="text-sm font-semibold text-slate-200">৩. ক্লায়েন্ট সাইড জাভাস্ক্রিপ্ট কোড (JavaScript Client Snippet):</h3>
+          <button onclick="copyApiCode()" class="text-xs text-blue-400 hover:text-blue-300 flex items-center gap-1 font-mono">
+            <i class="fa-regular fa-copy"></i> Copy Code
+          </button>
+        </div>
+        <div class="bg-slate-950 p-4 rounded-xl border border-slate-800 overflow-x-auto">
+          <pre id="apiCodeBlock" class="text-xs text-blue-300 font-mono leading-relaxed">
+// JavaScript HMAC SHA-256 Secured Fetch Function
+async function fetchAddressApi(endpointPath) {
+  const SECRET_KEY = "YOUR_SHARED_SECRET_KEY"; // আপনার গোপন সিক্রেট কী
+  const baseUrl = "https://your-worker.workers.dev";
+  const timestamp = Math.floor(Date.now() / 1000).toString();
+  
+  // HMAC SHA-256 Signature Generator
+  const encoder = new TextEncoder();
+  const keyData = encoder.encode(SECRET_KEY);
+  const msgData = encoder.encode(`${timestamp}:${endpointPath}`);
+
+  const cryptoKey = await crypto.subtle.importKey(
+    "raw", keyData, { name: "HMAC", hash: "SHA-256" }, false, ["sign"]
+  );
+
+  const signatureBuffer = await crypto.subtle.sign("HMAC", cryptoKey, msgData);
+  const signature = Array.from(new Uint8Array(signatureBuffer))
+    .map(b => b.toString(16).padStart(2, '0'))
+    .join('');
+
+  // API Call with Dynamic Signature & Timestamp Headers
+  const response = await fetch(`${baseUrl}${endpointPath}`, {
+    method: "GET",
+    headers: {
+      "x-timestamp": timestamp,
+      "x-signature": signature
+    }
+  });
+
+  if (!response.ok) {
+    throw new Error(`API Error: ${response.status} ${response.statusText}`);
+  }
+
+  return await response.json();
+}
+
+// ব্যবহারের নিয়ম:
+// fetchAddressApi("/api/29/2903/290310").then(data => console.log(data));
+          </pre>
+        </div>
+      </div>
+
+    </section>
+
+  </main>
+
+  <!-- JavaScript App Logic -->
+  <script>
+    // ১. সকল জেলা ও বিভাগের ম্যাপিং ডাটা
+    const DIVISIONS = [
+      { id: "30", name: "ঢাকা" },
+      { id: "10", name: "চট্টগ্রাম" },
+      { id: "55", name: "রাজশাহী" },
+      { id: "50", name: "রংপুর" },
+      { id: "40", name: "খুলনা" },
+      { id: "20", name: "বরিশাল" },
+      { id: "60", name: "সিলেট" },
+      { id: "45", name: "ময়মনসিংহ" }
+    ];
+
+    // ৬৪ জেলার ডাটা ম্যাপিং
+    const DISTRICT_MAP = [
+      { id: "29", name: "ফরিদপুর", div_id: "30", file: "district_29.json" },
+      { id: "26", name: "গাজীপুর", div_id: "30", file: "district_26.json" },
+      { id: "33", name: "গোপালগঞ্জ", div_id: "30", file: "district_33.json" },
+      { id: "35", name: "জামালপুর", div_id: "45", file: "district_35.json" },
+      { id: "48", name: "কিশোরগঞ্জ", div_id: "30", file: "district_48.json" },
+      { id: "54", name: "মাদারীপুর", div_id: "30", file: "district_54.json" },
+      { id: "56", name: "মানিকগঞ্জ", div_id: "30", file: "district_56.json" },
+      { id: "61", name: "মুন্সিগঞ্জ", div_id: "30", file: "district_61.json" },
+      { id: "67", name: "নারায়ণগঞ্জ", div_id: "30", file: "district_67.json" },
+      { id: "68", name: "নরসিংদী", div_id: "30", file: "district_68.json" },
+      { id: "82", name: "রাজবাড়ী", div_id: "30", file: "district_82.json" },
+      { id: "86", name: "শরীয়তপুর", div_id: "30", file: "district_86.json" },
+      { id: "93", name: "টাঙ্গাইল", div_id: "30", file: "district_93.json font" },
+      { id: "55", name: "মাগুরা", div_id: "40", file: "district_55.json" }
+      // প্রয়োজন অনুযায়ী অন্যান্য জেলার আইটেম এখানে যুক্ত করা যাবে
+    ];
+
+    let currentDistrictData = null;
+
+    // DOM Elements
+    const divSelect = document.getElementById("divisionSelect");
+    const distSelect = document.getElementById("districtSelect");
+    const upaSelect = document.getElementById("upazilaSelect");
+    const unionSelect = document.getElementById("unionSelect");
+    const jsonViewer = document.getElementById("jsonViewer");
+    const summaryDetails = document.getElementById("summaryDetails");
+
+    // ইনিশিয়ালাইজেশন
+    document.addEventListener("DOMContentLoaded", () => {
+      populateDivisions();
+      
+      divSelect.addEventListener("change", handleDivisionChange);
+      distSelect.addEventListener("change", handleDistrictChange);
+      upaSelect.addEventListener("change", handleUpazilaChange);
+      unionSelect.addEventListener("change", handleUnionChange);
+    });
+
+    // বিভাগ পপুলেট
+    function populateDivisions() {
+      DIVISIONS.forEach(d => {
+        const opt = document.createElement("option");
+        opt.value = d.id;
+        opt.textContent = `${d.name} বিভাগ`;
+        divSelect.appendChild(opt);
+      });
+    }
+
+    // বিভাগ চেঞ্জ
+    function handleDivisionChange(e) {
+      const divId = e.target.value;
+      resetDropdown(distSelect, "-- জেলা নির্বাচন করুন --");
+      resetDropdown(upaSelect, "-- আগে জেলা সিলেক্ট করুন --");
+      resetDropdown(unionSelect, "-- আগে উপজেলা সিলেক্ট করুন --");
+
+      if (!divId) {
+        updateStats("--", "--", "--", "--");
+        jsonViewer.textContent = "// ফিল্টার সিলেক্ট করা হলে সম্পূর্ণ JSON ডাটা দেখা যাবে";
+        summaryDetails.innerHTML = "বামপাশের মেনু থেকে একটি বিভাগ বা জেলা সিলেক্ট করুন।";
+        return;
+      }
+
+      const filteredDistricts = DISTRICT_MAP.filter(d => d.div_id === divId);
+      
+      filteredDistricts.forEach(d => {
+        const opt = document.createElement("option");
+        opt.value = d.id;
+        opt.dataset.file = d.file;
+        opt.textContent = `${d.name} জেলা`;
+        distSelect.appendChild(opt);
+      });
+
+      distSelect.disabled = false;
+      
+      updateStats(filteredDistricts.length, "--", "--", "--");
+      const selectedDivName = divSelect.options[divSelect.selectedIndex].text;
+      summaryDetails.innerHTML = `<strong>${selectedDivName}:</strong> এই বিভাগের অধীনে মোট <strong>${filteredDistricts.length}</strong> টি জেলা ডাটাবেজে রেজিস্টার্ড রয়েছে।`;
+      jsonViewer.textContent = JSON.stringify({ division_id: divId, districts: filteredDistricts }, null, 2);
+    }
+
+    // জেলা চেঞ্জ (JSON ফাইল লোড)
+    async function handleDistrictChange(e) {
+      const distId = e.target.value;
+      resetDropdown(upaSelect, "-- উপজেলা নির্বাচন করুন --");
+      resetDropdown(unionSelect, "-- আগে উপজেলা সিলেক্ট করুন --");
+
+      if (!distId) return;
+
+      const selectedOpt = distSelect.options[distSelect.selectedIndex];
+      const fileName = selectedOpt.dataset.file || `district_${distId}.json`;
+
+      try {
+        summaryDetails.innerHTML = `<i class="fa-solid fa-spinner fa-spin text-blue-400"></i> ডাটা লোড হচ্ছে...`;
+        
+        // cleaned_districts_json ফোল্ডার থেকে ফাইল ফেচ করা
+        const response = await fetch(`./cleaned_districts_json/${fileName}`);
+        if (!response.ok) throw new Error("JSON ফাইল পাওয়া যায়নি!");
+        
+        currentDistrictData = await response.json();
+
+        // ড্রপডাউন ও কাউন্টার আপডেট
+        const upazilas = currentDistrictData.upazilas || {};
+        let totalVillages = 0;
+        let postOfficeCount = Object.keys(currentDistrictData.post_offices || {}).length;
+
+        for (const [key, upa] of Object.entries(upazilas)) {
+          const opt = document.createElement("option");
+          opt.value = key;
+          opt.textContent = `${upa.name} উপজেলা`;
+          upaSelect.appendChild(opt);
+
+          Object.values(upa.unions || {}).forEach(un => {
+            totalVillages += Object.keys(un.villages || {}).length;
+          });
+        }
+
+        upaSelect.disabled = false;
+
+        updateStats(1, Object.keys(upazilas).length, postOfficeCount, totalVillages);
+        
+        summaryDetails.innerHTML = `
+          <strong>${currentDistrictData.district_name} জেলা (${currentDistrictData.division_name} বিভাগ):</strong><br>
+          • মোট উপজেলা: ${Object.keys(upazilas).length} টি<br>
+          • মোট পোস্ট অফিস: ${postOfficeCount} টি<br>
+          • মোট নথিভুক্ত গ্রাম/এলাকা: ${totalVillages} টি
+        `;
+
+        jsonViewer.textContent = JSON.stringify(currentDistrictData, null, 2);
+
+      } catch (err) {
+        summaryDetails.innerHTML = `<span class="text-rose-400">❌ ডাটা লোড করতে ব্যর্থ: ${err.message}. নিশ্চিত করুন <code>cleaned_districts_json/${fileName}</code> ফাইলটি সঠিকভাবে আছে।</span>`;
+        jsonViewer.textContent = `// Error loading: ${fileName}`;
+      }
+    }
+
+    // উপজেলা চেঞ্জ
+    function handleUpazilaChange(e) {
+      const upaId = e.target.value;
+      resetDropdown(unionSelect, "-- ইউনিয়ন নির্বাচন করুন --");
+
+      if (!upaId || !currentDistrictData) return;
+
+      const upazila = currentDistrictData.upazilas[upaId];
+      if (!upazila) return;
+
+      const unions = upazila.unions || {};
+      let totalVillages = 0;
+
+      for (const [key, un] of Object.entries(unions)) {
+        const opt = document.createElement("option");
+        opt.value = key;
+        opt.textContent = `${un.name} ইউনিয়ন`;
+        unionSelect.appendChild(opt);
+
+        totalVillages += Object.keys(un.villages || {}).length;
+      }
+
+      unionSelect.disabled = false;
+
+      updateStats(1, 1, "--", totalVillages);
+
+      summaryDetails.innerHTML = `
+        <strong>${upazila.name} উপজেলা (${currentDistrictData.district_name} জেলা):</strong><br>
+        • মোট ইউনিয়ন: ${Object.keys(unions).length} টি<br>
+        • মোট গ্রাম/ভোটার এলাকা: ${totalVillages} টি
+      `;
+
+      jsonViewer.textContent = JSON.stringify(upazila, null, 2);
+    }
+
+    // ইউনিয়ন চেঞ্জ
+    function handleUnionChange(e) {
+      const unionId = e.target.value;
+      const upaId = upaSelect.value;
+
+      if (!unionId || !upaId || !currentDistrictData) return;
+
+      const upazila = currentDistrictData.upazilas[upaId];
+      const union = upazila?.unions?.[unionId];
+
+      if (!union) return;
+
+      const villageCount = Object.keys(union.villages || {}).length;
+
+      updateStats(1, 1, "--", villageCount);
+
+      summaryDetails.innerHTML = `
+        <strong>${union.name} ইউনিয়ন (${upazila.name} উপজেলা):</strong><br>
+        • অন্তর্ভুক্ত মোট গ্রাম/এলাকা: ${villageCount} টি
+      `;
+
+      jsonViewer.textContent = JSON.stringify(union, null, 2);
+    }
+
+    // রিসেট হেলপার
+    function resetDropdown(selectElement, defaultText) {
+      selectElement.innerHTML = `<option value="">${defaultText}</option>`;
+      selectElement.disabled = true;
+    }
+
+    function resetAllFilters() {
+      divSelect.value = "";
+      handleDivisionChange({ target: { value: "" } });
+    }
+
+    // কাউন্টার আপডেট
+    function updateStats(dist, upa, post, vil) {
+      document.getElementById("statDistricts").textContent = dist;
+      document.getElementById("statUpazilas").textContent = upa;
+      document.getElementById("statPostOffices").textContent = post;
+      document.getElementById("statVillages").textContent = vil;
+    }
+
+    // JSON কপি
+    function copyJsonData() {
+      const code = jsonViewer.textContent;
+      navigator.clipboard.writeText(code).then(() => {
+        alert("JSON ডাটা ক্লিপবোর্ডে কপি করা হয়েছে!");
+      });
+    }
+
+    // API কোড ব্লক কপি
+    function copyApiCode() {
+      const code = document.getElementById("apiCodeBlock").textContent;
+      navigator.clipboard.writeText(code).then(() => {
+        alert("API Integration কোড ক্লিপবোর্ডে কপি করা হয়েছে!");
+      });
+    }
+  </script>
+</body>
+</html>
