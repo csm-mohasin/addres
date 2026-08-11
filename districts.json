@@ -1,73 +1,386 @@
 [
-  { "id": "26", "name": "ঢাকা", "div_id": "30", "file": "district_26.json" },
-  { "id": "33", "name": "গাজীপুর", "div_id": "30", "file": "district_33.json" },
-  { "id": "35", "name": "গোপালগঞ্জ", "div_id": "30", "file": "district_35.json" },
-  { "id": "50", "name": "কিশোরগঞ্জ", "div_id": "30", "file": "district_50.json" },
-  { "id": "58", "name": "মাদারীপুর", "div_id": "30", "file": "district_58.json" },
-  { "id": "64", "name": "মানিকগঞ্জ", "div_id": "30", "file": "district_64.json" },
-  { "id": "68", "name": "মুন্সিগঞ্জ", "div_id": "30", "file": "district_68.json" },
-  { "id": "73", "name": "নারায়ণগঞ্জ", "div_id": "30", "file": "district_73.json" },
-  { "id": "75", "name": "নরসিংদী", "div_id": "30", "file": "district_75.json" },
-  { "id": "29", "name": "ফরিদপুর", "div_id": "30", "file": "district_29.json" },
-  { "id": "89", "name": "রাজবাড়ী", "div_id": "30", "file": "district_89.json" },
-  { "id": "94", "name": "শরীয়তপুর", "div_id": "30", "file": "district_94.json" },
-  { "id": "99", "name": "টাঙ্গাইল", "div_id": "30", "file": "district_99.json" },
-
-  { "id": "03", "name": "বান্দরবান", "div_id": "10", "file": "district_03.json" },
-  { "id": "12", "name": "ব্রাহ্মণবাড়িয়া", "div_id": "10", "file": "district_12.json" },
-  { "id": "13", "name": "চাঁদপুর", "div_id": "10", "file": "district_13.json" },
-  { "id": "15", "name": "চট্টগ্রাম", "div_id": "10", "file": "district_15.json" },
-  { "id": "19", "name": "কুমিল্লা", "div_id": "10", "file": "district_19.json" },
-  { "id": "22", "name": "কক্সবাজার", "div_id": "10", "file": "district_22.json" },
-  { "id": "30", "name": "ফেনী", "div_id": "10", "file": "district_30.json" },
-  { "id": "48", "name": "খাগড়াছড়ি", "div_id": "10", "file": "district_48.json" },
-  { "id": "55", "name": "লক্ষ্মীপুর", "div_id": "10", "file": "district_55.json" },
-  { "id": "84", "name": "নোয়াখালী", "div_id": "10", "file": "district_84.json" },
-  { "id": "91", "name": "রাঙ্গামাটি", "div_id": "10", "file": "district_91.json" },
-
-  { "id": "10", "name": "বগুড়া", "div_id": "55", "file": "district_10.json" },
-  { "id": "47", "name": "জয়পুরহাট", "div_id": "55", "file": "district_47.json" },
-  { "id": "70", "name": "নওগাঁ", "div_id": "55", "file": "district_70.json" },
-  { "id": "77", "name": "নাটোর", "div_id": "55", "file": "district_77.json" },
-  { "id": "78", "name": "চাঁপাইনবাবগঞ্জ", "div_id": "55", "file": "district_78.json" },
-  { "id": "85", "name": "পাবনা", "div_id": "55", "file": "district_85.json" },
-  { "id": "90", "name": "রাজশাহী", "div_id": "55", "file": "district_90.json" },
-  { "id": "96", "name": "সিরাজগঞ্জ", "div_id": "55", "file": "district_96.json" },
-
-  { "id": "27", "name": "দিনাজপুর", "div_id": "50", "file": "district_27.json" },
-  { "id": "32", "name": "গাইবান্ধা", "div_id": "50", "file": "district_32.json" },
-  { "id": "52", "name": "কুড়িগ্রাম", "div_id": "50", "file": "district_52.json" },
-  { "id": "57", "name": "লালমনিরহাট", "div_id": "50", "file": "district_57.json" },
-  { "id": "81", "name": "নীলফামারী", "div_id": "50", "file": "district_81.json" },
-  { "id": "86", "name": "পঞ্চগড়", "div_id": "50", "file": "district_86.json" },
-  { "id": "92", "name": "রংপুর", "div_id": "50", "file": "district_92.json" },
-  { "id": "100", "name": "ঠাকুরগাঁও", "div_id": "50", "file": "district_100.json" },
-
-  { "id": "01", "name": "বাগেরহাট", "div_id": "40", "file": "district_01.json" },
-  { "id": "18", "name": "চুয়াডাঙ্গা", "div_id": "40", "file": "district_18.json" },
-  { "id": "41", "name": "যশোর", "div_id": "40", "file": "district_41.json" },
-  { "id": "44", "name": "ঝিনাইদহ", "div_id": "40", "file": "district_44.json" },
-  { "id": "49", "name": "খুলনা", "div_id": "40", "file": "district_49.json" },
-  { "id": "54", "name": "কুষ্টিয়া", "div_id": "40", "file": "district_54.json" },
-  { "id": "61", "name": "মাগুরা", "div_id": "40", "file": "district_61.json" },
-  { "id": "65", "name": "মেহেরপুর", "div_id": "40", "file": "district_65.json" },
-  { "id": "72", "name": "নড়াইল", "div_id": "40", "file": "district_72.json" },
-  { "id": "93", "name": "সাতক্ষীরা", "div_id": "40", "file": "district_93.json" },
-
-  { "id": "04", "name": "বরগুনা", "div_id": "20", "file": "district_04.json" },
-  { "id": "06", "name": "বরিশাল", "div_id": "20", "file": "district_06.json" },
-  { "id": "09", "name": "ভোলা", "div_id": "20", "file": "district_09.json" },
-  { "id": "42", "name": "ঝালকাঠি", "div_id": "20", "file": "district_42.json" },
-  { "id": "87", "name": "পটুয়াখালী", "div_id": "20", "file": "district_87.json" },
-  { "id": "88", "name": "পিরোজপুর", "div_id": "20", "file": "district_88.json" },
-
-  { "id": "36", "name": "হবিগঞ্জ", "div_id": "60", "file": "district_36.json" },
-  { "id": "67", "name": "মৌলভীবাজার", "div_id": "60", "file": "district_67.json" },
-  { "id": "97", "name": "সুনামগঞ্জ", "div_id": "60", "file": "district_97.json" },
-  { "id": "98", "name": "সিলেট", "div_id": "60", "file": "district_98.json" },
-
-  { "id": "39", "name": "জামালপুর", "div_id": "45", "file": "district_39.json" },
-  { "id": "69", "name": "ময়মনসিংহ", "div_id": "45", "file": "district_69.json" },
-  { "id": "79", "name": "নেত্রকোনা", "div_id": "45", "file": "district_79.json" },
-  { "id": "95", "name": "শেরপুর", "div_id": "45", "file": "district_95.json" }
+  {
+    "id": "01",
+    "name": "বাগেরহাট",
+    "div_id": "40",
+    "file": "district_01.json"
+  },
+  {
+    "id": "03",
+    "name": "বান্দরবান",
+    "div_id": "20",
+    "file": "district_03.json"
+  },
+  {
+    "id": "04",
+    "name": "বরগুনা",
+    "div_id": "10",
+    "file": "district_04.json"
+  },
+  {
+    "id": "06",
+    "name": "বরিশাল",
+    "div_id": "10",
+    "file": "district_06.json"
+  },
+  {
+    "id": "09",
+    "name": "ভোলা",
+    "div_id": "10",
+    "file": "district_09.json"
+  },
+  {
+    "id": "10",
+    "name": "বগুড়া",
+    "div_id": "50",
+    "file": "district_10.json"
+  },
+  {
+    "id": "12",
+    "name": "ব্রাহ্মণবাড়িয়া",
+    "div_id": "20",
+    "file": "district_12.json"
+  },
+  {
+    "id": "13",
+    "name": "চাঁদপুর",
+    "div_id": "20",
+    "file": "district_13.json"
+  },
+  {
+    "id": "15",
+    "name": "চট্টগ্রাম",
+    "div_id": "20",
+    "file": "district_15.json"
+  },
+  {
+    "id": "18",
+    "name": "চুয়াডাঙ্গা",
+    "div_id": "40",
+    "file": "district_18.json"
+  },
+  {
+    "id": "19",
+    "name": "কুমিল্লা",
+    "div_id": "20",
+    "file": "district_19.json"
+  },
+  {
+    "id": "22",
+    "name": "কক্সবাজার",
+    "div_id": "20",
+    "file": "district_22.json"
+  },
+  {
+    "id": "26",
+    "name": "ঢাকা",
+    "div_id": "30",
+    "file": "district_26.json"
+  },
+  {
+    "id": "27",
+    "name": "দিনাজপুর",
+    "div_id": "55",
+    "file": "district_27.json"
+  },
+  {
+    "id": "29",
+    "name": "ফরিদপুর",
+    "div_id": "30",
+    "file": "district_29.json"
+  },
+  {
+    "id": "30",
+    "name": "ফেনী",
+    "div_id": "20",
+    "file": "district_30.json"
+  },
+  {
+    "id": "32",
+    "name": "গাইবান্ধা",
+    "div_id": "55",
+    "file": "district_32.json"
+  },
+  {
+    "id": "33",
+    "name": "গাজীপুর",
+    "div_id": "30",
+    "file": "district_33.json"
+  },
+  {
+    "id": "35",
+    "name": "গোপালগঞ্জ",
+    "div_id": "30",
+    "file": "district_35.json"
+  },
+  {
+    "id": "36",
+    "name": "হবিগঞ্জ",
+    "div_id": "60",
+    "file": "district_36.json"
+  },
+  {
+    "id": "38",
+    "name": "জয়পুরহাট",
+    "div_id": "50",
+    "file": "district_38.json"
+  },
+  {
+    "id": "39",
+    "name": "জামালপুর",
+    "div_id": "45",
+    "file": "district_39.json"
+  },
+  {
+    "id": "41",
+    "name": "যশোর",
+    "div_id": "40",
+    "file": "district_41.json"
+  },
+  {
+    "id": "42",
+    "name": "ঝালকাঠী",
+    "div_id": "10",
+    "file": "district_42.json"
+  },
+  {
+    "id": "44",
+    "name": "ঝিনাইদহ",
+    "div_id": "40",
+    "file": "district_44.json"
+  },
+  {
+    "id": "46",
+    "name": "খাগড়াছড়ি",
+    "div_id": "20",
+    "file": "district_46.json"
+  },
+  {
+    "id": "47",
+    "name": "খুলনা",
+    "div_id": "40",
+    "file": "district_47.json"
+  },
+  {
+    "id": "48",
+    "name": "কিশোরগঞ্জ",
+    "div_id": "30",
+    "file": "district_48.json"
+  },
+  {
+    "id": "49",
+    "name": "কুড়িগ্রাম",
+    "div_id": "55",
+    "file": "district_49.json"
+  },
+  {
+    "id": "50",
+    "name": "কুষ্টিয়া",
+    "div_id": "40",
+    "file": "district_50.json"
+  },
+  {
+    "id": "51",
+    "name": "লক্ষ্মীপুর",
+    "div_id": "20",
+    "file": "district_51.json"
+  },
+  {
+    "id": "52",
+    "name": "লালমনিরহাট",
+    "div_id": "55",
+    "file": "district_52.json"
+  },
+  {
+    "id": "54",
+    "name": "মাদারীপুর",
+    "div_id": "30",
+    "file": "district_54.json"
+  },
+  {
+    "id": "55",
+    "name": "মাগুরা",
+    "div_id": "40",
+    "file": "district_55.json"
+  },
+  {
+    "id": "56",
+    "name": "মানিকগঞ্জ",
+    "div_id": "30",
+    "file": "district_56.json"
+  },
+  {
+    "id": "57",
+    "name": "মেহেরপুর",
+    "div_id": "40",
+    "file": "district_57.json"
+  },
+  {
+    "id": "58",
+    "name": "মৌলভীবাজার",
+    "div_id": "60",
+    "file": "district_58.json"
+  },
+  {
+    "id": "59",
+    "name": "মুন্সীগঞ্জ",
+    "div_id": "30",
+    "file": "district_59.json"
+  },
+  {
+    "id": "61",
+    "name": "ময়মনসিংহ",
+    "div_id": "45",
+    "file": "district_61.json"
+  },
+  {
+    "id": "64",
+    "name": "নওগাঁ",
+    "div_id": "50",
+    "file": "district_64.json"
+  },
+  {
+    "id": "65",
+    "name": "নড়াইল",
+    "div_id": "40",
+    "file": "district_65.json"
+  },
+  {
+    "id": "67",
+    "name": "নারায়ণগঞ্জ",
+    "div_id": "30",
+    "file": "district_67.json"
+  },
+  {
+    "id": "68",
+    "name": "নরসিংদী",
+    "div_id": "30",
+    "file": "district_68.json"
+  },
+  {
+    "id": "69",
+    "name": "নাটোর",
+    "div_id": "50",
+    "file": "district_69.json"
+  },
+  {
+    "id": "70",
+    "name": "চাঁপাইনবাবগঞ্জ",
+    "div_id": "50",
+    "file": "district_70.json"
+  },
+  {
+    "id": "72",
+    "name": "নেত্রকোনা",
+    "div_id": "45",
+    "file": "district_72.json"
+  },
+  {
+    "id": "73",
+    "name": "নীলফামারী",
+    "div_id": "55",
+    "file": "district_73.json"
+  },
+  {
+    "id": "75",
+    "name": "নোয়াখালী",
+    "div_id": "20",
+    "file": "district_75.json"
+  },
+  {
+    "id": "76",
+    "name": "পাবনা",
+    "div_id": "50",
+    "file": "district_76.json"
+  },
+  {
+    "id": "77",
+    "name": "পঞ্চগড়",
+    "div_id": "55",
+    "file": "district_77.json"
+  },
+  {
+    "id": "78",
+    "name": "পটুয়াখালী",
+    "div_id": "10",
+    "file": "district_78.json"
+  },
+  {
+    "id": "79",
+    "name": "পিরোজপুর",
+    "div_id": "10",
+    "file": "district_79.json"
+  },
+  {
+    "id": "81",
+    "name": "রাজশাহী",
+    "div_id": "50",
+    "file": "district_81.json"
+  },
+  {
+    "id": "82",
+    "name": "রাজবাড়ী",
+    "div_id": "30",
+    "file": "district_82.json"
+  },
+  {
+    "id": "84",
+    "name": "রাঙ্গামাটি",
+    "div_id": "20",
+    "file": "district_84.json"
+  },
+  {
+    "id": "85",
+    "name": "রংপুর",
+    "div_id": "55",
+    "file": "district_85.json"
+  },
+  {
+    "id": "86",
+    "name": "শরিয়তপুর",
+    "div_id": "30",
+    "file": "district_86.json"
+  },
+  {
+    "id": "87",
+    "name": "সাতক্ষীরা",
+    "div_id": "40",
+    "file": "district_87.json"
+  },
+  {
+    "id": "88",
+    "name": "সিরাজগঞ্জ",
+    "div_id": "50",
+    "file": "district_88.json"
+  },
+  {
+    "id": "89",
+    "name": "শেরপুর",
+    "div_id": "45",
+    "file": "district_89.json"
+  },
+  {
+    "id": "90",
+    "name": "সুনামগঞ্জ",
+    "div_id": "60",
+    "file": "district_90.json"
+  },
+  {
+    "id": "91",
+    "name": "সিলেট",
+    "div_id": "60",
+    "file": "district_91.json"
+  },
+  {
+    "id": "93",
+    "name": "টাঙ্গাইল",
+    "div_id": "30",
+    "file": "district_93.json"
+  },
+  {
+    "id": "94",
+    "name": "ঠাকুরগাঁও",
+    "div_id": "55",
+    "file": "district_94.json"
+  }
 ]
